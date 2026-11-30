@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark" data-platform="android" data-layout="tablet">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="../styles.css?v=33" />
+    <style>
+      html, body { min-width: 0 !important; background: #14161a; }
+      .page { padding: 10px 12px; }
+      .track-cover { background: #2a2a30; }
+      .cover-placeholder { display: block; width: 100%; height: 100%; }
+      .tracklist { list-style: none; margin: 0; padding: 0; }
+      .library-filter-bar { display: flex; align-items: center; gap: 10px; }
+      .library-filter-field { flex: 1 1 auto; min-width: 0; height: 44px; display: flex; align-items: center; background: var(--input); border-radius: 999px; padding: 0 12px; }
+      .library-filter-input { flex: 1; min-width: 0; background: transparent; border: 0; color: var(--text); font-size: 14px; }
+      .library-filter-count { flex: none; font-size: 12px; color: var(--text3); white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div class="page view library-view is-active" id="view-recent">
+        <div class="library-filter-bar">
+          <div class="library-filter-field"><input class="library-filter-input" placeholder="在最近播放中搜索" /></div>
+          <span class="library-filter-count">共 152 首</span>
+        </div>
+        <div class="track-surface">
+          <div class="track-columns"><span>#</span><span></span><span class="column-title">标题</span><span class="column-uploader">UP 主</span><span class="column-pages">分P</span><span class="column-play">播放量</span><span class="column-duration">时长</span><span class="column-spacer"></span><span></span></div>
+          <ul class="tracklist" id="recent-list"></ul>
+        </div>
+      </div>
+    </div>
+    <script>
+      const rows = [
+        ["【暧昧小甜歌合集】气氛都到这里了，留两个走嘛~", "暧昧小甜歌合集", "33:31"],
+        ["当天上星河转 我命已定盘 天龙八部群像 #音乐分享 #许嵩", "于文韬", "4:25"],
+        ["这世界有那么多人 多幸运我有个我们", "莫文蔚", "3:29"],
+        ["【Hi-Res无损音质】《新与天齐》我本宿命齐天 唯有破开了天 万家素装试听 国风", "山有山的秋", "3:01"],
+        ["“Hey! My girl 请你靠近我一点”《一点点》1.03x", "一女yuuu", "3:01"],
+      ];
+      const list = document.querySelector("#recent-list");
+      rows.forEach((row, i) => {
+        const li = document.createElement("li");
+        li.className = "track-row";
+        li.innerHTML = `
+          <button type="button" class="track">
+            <span class="track-cover"><span class="cover-placeholder"></span></span>
+            <span class="track-meta">
+              <span class="track-title">${row[0]}</span>
+              <span class="track-up">${row[1]}</span>
+            </span>
+            <span class="track-play">12.3万</span>
+            <span class="track-duration">${row[2]}</span>
+            <span class="track-number">${i + 1}</span>
+          </button>
+          <span class="track-actions">
+            <button type="button" class="track-action favorite-button">♥</button>
+            <button type="button" class="track-action">+</button>
+          </span>`;
+        list.appendChild(li);
+      });
+      const box = document.createElement("pre");
+      box.style.cssText = "position:fixed;left:0;bottom:0;color:#0f0;background:#000;font:11px monospace;padding:4px;z-index:9;max-width:100%";
+      const t = document.querySelector(".track");
+      const m = document.querySelector(".track-meta");
+      const row = document.querySelector(".track-row");
+      const bar = document.querySelector(".library-filter-bar");
+      const field = document.querySelector(".library-filter-field");
+      const rect = (el) => { const r = el.getBoundingClientRect(); return `x=${r.x.toFixed(0)} y=${r.y.toFixed(0)} w=${r.width.toFixed(0)} h=${r.height.toFixed(0)} ${getComputedStyle(el).display}`; };
+      box.textContent = [
+        `track ${rect(t)}`,
+        `row ${rect(row)}`,
+        `meta ${rect(m)}`,
+        `bar ${rect(bar)}`,
+        `field ${rect(field)}`,
+        `vw=${window.innerWidth} mq=${matchMedia("(max-width: 900px)").matches}`,
+      ].join("\n");
+      document.body.appendChild(box);
+    </script>
+  </body>
+</html>

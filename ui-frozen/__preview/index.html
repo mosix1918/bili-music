@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Bili Music Preview</title>
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="./mobile-c.css" />
+    <style>
+      /* 预览专用：模拟壳层修复后的手机宽度，不属于 C 包交付片段。 */
+      @media (max-width: 760px) {
+        html, body { min-width: 0 !important; min-height: 0 !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app" style="display: contents"></div>
+    <audio id="audio" preload="auto"></audio>
+    <script>
+      (() => {
+        const cover = (hue) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">'
+          + '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
+          + '<stop offset="0" stop-color="hsl(' + hue + ',42%,38%)"/><stop offset="1" stop-color="hsl(' + (hue + 32) + ',46%,20%)"/>'
+          + '</linearGradient></defs><rect width="120" height="120" fill="url(#g)"/>'
+          + '<circle cx="60" cy="58" r="20" fill="rgba(255,255,255,.20)"/>'
+          + '<path d="M52 46h12a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4h-12a4 4 0 0 1-4-4v-20a4 4 0 0 1 4-4z" fill="rgba(255,255,255,.55)"/>'
+          + '</svg>');
+        const track = (i, title, uploader, duration) => ({
+          bvid: "BV1xx411c7m" + String.fromCharCode(65 + (i % 26)),
+          title, uploader, thumbnailUrl: cover((i * 47) % 360), durationSeconds: duration, addedAt: "2026-11-2" + (i % 9) + "T10:00:00Z",
+        });
+        const tracks = [
+          track(0, "【4K修复】周杰伦《晴天》无损音质现场版｜万人合唱片段", "音乐现场档案馆", 289),
+          track(1, "陈奕迅《富士山下》粤语原版 高音质", "粤语金曲站", 259),
+          track(2, "五月天《突然好想你》live 2019 巡回演唱会", "五月天资源站", 320),
+          track(3, "《起风了》钢琴改编版｜治愈系纯音乐", "耳朵要怀孕", 214),
+          track(4, "邓紫棋《光年之外》官方MV 1080P", "GEM资源站", 235),
+          track(5, "【合集】整张专辑循环｜《范特西》全11首", "专辑收藏家", 3120),
+          track(6, "李荣浩《模特》录音室版本", "华语流行节选", 268),
+          track(7, "《漠河舞厅》柳爽 吉他弹唱 完整版", "民谣小屋", 245),
+        ];
+        const entry = (i) => ({ kind: "video", entryId: "video:" + tracks[i].bvid, video: tracks[i] });
+        const favorites = [0, 1, 2, 3, 4, 6, 7].map(entry);
+        const playlists = [
+          { id: "pl-commute", name: "通勤歌单", createdAt: "2026-09-01T00:00:00Z", items: [0, 1, 2, 3, 4].map(entry) },
+          { id: "pl-canto", name: "粤语老歌", createdAt: "2026-10-11T00:00:00Z", items: [1, 6].map(entry) },
+          { id: "pl-sleep", name: "睡前白噪音", createdAt: "2026-11-05T00:00:00Z", items: [3].map(entry) },
+        ];
+        const history = tracks.map((t, i) => ({
+          lastCid: null, lastPage: null, lastPartName: null, bvid: t.bvid, title: t.title, uploader: t.uploader,
+          thumbnailUrl: t.thumbnailUrl, durationSeconds: t.durationSeconds, lastPlayedAt: "2026-11-2" + (8 - i) + "T21:30:00Z", count: 12 - i,
+        }));
+        const pages = [
+          { page: 1, cid: 101, part: "P1 晴天 完整版", durationSeconds: 289 },
+          { page: 2, cid: 102, part: "P2 晴天 副歌纯享", durationSeconds: 92 },
+          { page: 3, cid: 103, part: "P3 彩排花絮", durationSeconds: 145 },
+          { page: 4, cid: 104, part: "P4 返场大合唱", durationSeconds: 210 },
+        ];
+        const meta = (bvid) => ({ title: "视频元数据", desc: "", duration: 289, videos: 4, bgm_name: null, pages, collection: null });
+        const mock = async (cmd, args) => {
+          switch (cmd) {
+            case "main_window_ready": case "show_main_window": case "set_appearance": return null;
+            case "list_favorites": return favorites;
+            case "list_playlists": return playlists;
+            case "get_play_history": return history;
+            case "list_unavailable_tracks": return [];
+            case "list_disabled_pages": return {};
+            case "get_video_meta": return meta(args && args.bvid);
+            case "get_cached_video_pages": return {};
+            case "get_audio_cache_settings": return { enabled: true, maxBytes: 2147483648 };
+            case "get_audio_cache_usage": return { bytes: 733741056, items: 41 };
+            case "get_stream_source": return "guest";
+            case "get_shortcuts": return { previous: "MediaPrevious", playPause: "MediaPlayPause", next: "MediaNext", volumeUp: "AudioVolumeUp", volumeDown: "AudioVolumeDown" };
+            case "get_sync_config": return { url: "https://dav.jianguoyun.com/dav/bili-music-sync", username: "me@example.com", password: "secret", directory: "bili-music-sync", deviceId: "android-1", autoSeconds: 0, checkSeconds: 300, debounceSeconds: 600, backoffEnabled: true, backoffFirstSeconds: 600, backoffMaxSeconds: 1200, throttleEnabled: true, syncOnExit: true, lastEtag: "", revision: 3, lastSyncAt: "2026-11-28T21:12:00Z", lastCheckAt: "2026-11-28T21:20:00Z", lastLocalMtime: "", lastModified: "", lastSize: 0, lastError: "" };
+            default: return null;
+          }
+        };
+        window.__TAURI_INTERNALS__ = { invoke: mock, transformCallback: (cb) => cb, metadata: {}, convertFileSrc: (p) => p };
+        window.__TAURI__ = {
+          core: { invoke: mock },
+          event: { listen: async () => () => {}, once: async () => () => {}, emit: async () => {} },
+          dpi: { convertFileSrc: (p) => p },
+          path: { sep: "/", delimiter: ":" },
+        };
+      })();
+
+      const scene = new URLSearchParams(location.search).get("scene") || "home";
+      const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      async function waitFor(selector, timeout = 12000) {
+        const started = Date.now();
+        while (Date.now() - started < timeout) {
+          const node = document.querySelector(selector);
+          if (node) return node;
+          await sleep(80);
+        }
+        throw new Error("timeout waiting for " + selector);
+      }
+      async function waitGone(selector, timeout = 6000) {
+        const started = Date.now();
+        while (Date.now() - started < timeout) {
+          if (!document.querySelector(selector) || document.querySelector(selector).hidden) return;
+          await sleep(80);
+        }
+      }
+      async function click(selector) {
+        const node = await waitFor(selector);
+        node.click();
+        await sleep(240);
+      }
+      async function openView(view) {
+        await click('[data-view="' + view + '"]');
+        await waitGone("#library-modal");
+      }
+      async function openDetails(label) {
+        const details = [...document.querySelectorAll(".settings-panel details")].find((item) => item.querySelector("summary")?.textContent?.includes(label));
+        if (details) { details.open = true; await sleep(200); }
+      }
+      async function run() {
+        if (scene === "settings" || scene === "settings-sync") {
+          await click("#open-settings-button");
+          await waitFor(".settings-panel");
+          if (scene === "settings") {
+            await openDetails("音频");
+          } else {
+            await openDetails("数据与隐私");
+            const button = await waitFor("#save-sync-button");
+            button.scrollIntoView({ block: "center" });
+            await sleep(200);
+          }
+        } else if (scene === "favorites") {
+          await openView("favorites");
+          await waitFor(".track-row");
+        } else if (scene === "recent") {
+          await openView("recent");
+          await waitFor(".track-row");
+        } else if (scene === "playlists") {
+          await openView("playlists");
+          await waitFor(".playlist-card");
+        } else if (scene === "playlist-detail") {
+          await openView("playlists");
+          await click(".playlist-card");
+          await waitFor(".track-row");
+        } else if (scene === "modal-name") {
+          await openView("playlists");
+          await click("#create-playlist-button");
+          await waitFor("#library-modal:not([hidden]) .library-name-field input");
+        } else if (scene === "modal-choose") {
+          await openView("favorites");
+          await click('.track-row .track-actions button[aria-label="加入歌单"]');
+          await waitFor("#library-modal:not([hidden]) .playlist-choice");
+        } else if (scene === "modal-delete") {
+          await openView("playlists");
+          await click(".playlist-card");
+          await click("#delete-playlist-button");
+          await waitFor("#library-modal:not([hidden]) .library-confirm-copy");
+        } else if (scene === "modal-pages") {
+          await openView("favorites");
+          await click(".page-count-badge");
+          await waitFor("#pages-modal:not([hidden]) .pages-list-button");
+        }
+        await sleep(500);
+        document.documentElement.dataset.sceneReady = "1";
+      }
+      window.addEventListener("load", () => { run().catch((error) => { document.documentElement.dataset.sceneError = String(error); }); });
+    </script>
+    <script type="module" src="../app.ts"></script>
+  </body>
+</html>

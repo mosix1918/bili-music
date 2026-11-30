@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark" data-platform="android">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="../styles.css" />
+    <style>
+      html, body { min-width: 0 !important; height: auto !important; background: #101014; }
+      .page { padding: 16px 20px; }
+      .track-cover { background: #2a2a30; }
+      .cover-placeholder { display: block; width: 100%; height: 100%; }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div class="page view" id="view-home">
+        <div class="track-surface home-feed-tracks">
+          <div id="home-new-songs-columns" class="track-columns">
+            <span aria-hidden="true">#</span><span aria-hidden="true"></span><span class="column-title" aria-hidden="true">标题</span>
+            <span class="column-uploader"><span aria-hidden="true">UP 主</span></span>
+            <span class="column-pages"><span aria-hidden="true">分P</span></span>
+            <span class="column-play"><span aria-hidden="true">播放量</span></span>
+            <span class="column-duration"><span aria-hidden="true">时长</span></span>
+            <span class="column-spacer" aria-hidden="true"></span><span aria-hidden="true"></span>
+          </div>
+          <ul class="tracklist" id="home-new-songs"></ul>
+        </div>
+      </div>
+    </div>
+    <script>
+      const rows = [
+        ["橘子酸sour orange", "那艺娜", "3:03"],
+        ["ミラーーミラー（feat. Hatsune Miku, Kasane Teto）", "TAK", "3:05"],
+        ["DEPENDS", "XG", "3:12"],
+        ["慌啥子嘛（赵本山版）", "赵本山", "4:02"],
+      ];
+      const list = document.querySelector("#home-new-songs");
+      rows.forEach((row, i) => {
+        const li = document.createElement("li");
+        li.className = "track-row";
+        li.innerHTML = `
+          <button type="button" class="track" data-library-index="${i}">
+            <span class="track-cover"><span class="cover-placeholder"></span></span>
+            <span class="track-meta">
+              <span class="track-title">${row[0]}</span>
+              <span class="track-up">${row[1]}</span>
+            </span>
+            <span class="track-play">2086.7万</span>
+            <span class="track-duration">${row[2]}</span>
+            <span class="track-number" aria-hidden="true">${i + 1}</span>
+          </button>
+          <span class="track-actions"></span>`;
+        list.appendChild(li);
+      });
+      const box = document.createElement("pre");
+      box.style.cssText = "color:#0f0;font:12px monospace;padding:8px;";
+      const h = document.querySelector(".column-title").getBoundingClientRect();
+      const t = document.querySelector(".track-title").getBoundingClientRect();
+      const hu = document.querySelector(".column-uploader").getBoundingClientRect();
+      const tu = document.querySelector(".track-up").getBoundingClientRect();
+      const hd = document.querySelector(".column-duration").getBoundingClientRect();
+      const td = document.querySelector(".track-duration").getBoundingClientRect();
+      const row = document.querySelector(".track-row").getBoundingClientRect();
+      const cols = document.querySelector(".track-columns").getBoundingClientRect();
+      box.textContent = [
+        `header x=${h.x.toFixed(1)} title x=${t.x.toFixed(1)}`,
+        `uploader h=${hu.x.toFixed(1)} d=${tu.x.toFixed(1)}`,
+        `duration h=${hd.right.toFixed(1)} d=${td.right.toFixed(1)}`,
+        `width header=${cols.width.toFixed(1)} row=${row.width.toFixed(1)}`,
+      ].join("\n");
+      document.body.appendChild(box);
+    </script>
+  </body>
+</html>

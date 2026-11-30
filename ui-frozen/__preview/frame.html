@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Preview Frame</title>
+    <style>
+      html, body { margin: 0; padding: 0; background: #000; overflow: hidden; }
+      iframe { display: block; border: 0; position: absolute; top: 0; left: 0; }
+    </style>
+  </head>
+  <body>
+    <script>
+      const params = new URLSearchParams(location.search);
+      const width = Number(params.get("w") || 390);
+      const height = Number(params.get("h") || 844);
+      const scene = params.get("scene") || "home";
+      const frame = document.createElement("iframe");
+      frame.width = String(width);
+      frame.height = String(height);
+      frame.src = "./index.html?scene=" + encodeURIComponent(scene);
+      document.body.appendChild(frame);
+    </script>
+  </body>
+</html>

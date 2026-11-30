@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark" data-platform="android">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="../styles.css" />
+    <style>
+      html, body { min-width: 0 !important; height: auto !important; background: #101014; }
+      .page { padding: 16px 20px; }
+      .track-cover { background: #2a2a30; }
+      .cover-placeholder { display: block; width: 100%; height: 100%; }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div class="page view" id="view-home">
+        <div class="track-surface home-feed-tracks">
+          <div class="track-columns">
+            <span aria-hidden="true">#</span><span aria-hidden="true"></span><span class="column-title" aria-hidden="true">标题</span>
+            <span class="column-uploader"><span aria-hidden="true">UP 主</span></span>
+            <span class="column-pages"><span aria-hidden="true">分P</span></span>
+            <span class="column-play"><span aria-hidden="true">播放量</span></span>
+            <span class="column-duration"><span aria-hidden="true">时长</span></span>
+            <span class="column-spacer" aria-hidden="true"></span><span aria-hidden="true"></span>
+          </div>
+          <ul class="tracklist" id="home-ranking-list"></ul>
+        </div>
+      </div>
+    </div>
+    <script>
+      const rows = [
+        ["“有些缘分命中注定”", "我爱吃派大星", "363.5万", "3:32", "", "1"],
+        ["DECO*27 - Gesture feat. 初音未来", "DECO27_Official", "52.3万", "2:41", "", "2"],
+        ["deepseek翻唱《One Last Kiss》感谢大肥鱼来到我的世界【AI MV大赛】", "星落落_oi", "62.7万", "3:32", "", "3"],
+        ["回家晚了一点，把小眯和大肥鱼饿坏了", "东洋雪莲", "133.9万", "1:39", "12P", "4"],
+      ];
+      const list = document.querySelector("#home-ranking-list");
+      rows.forEach((row, i) => {
+        const li = document.createElement("li");
+        li.className = "track-row";
+        li.innerHTML = `
+          <button type="button" class="track">
+            <span class="track-cover"><span class="cover-placeholder"></span></span>
+            <span class="track-meta">
+              <span class="track-title">${row[0]}</span>
+              <span class="track-up">${row[1]}</span>
+            </span>
+            <span class="track-play">${row[2]}</span>
+            <span class="track-duration">${row[3]}</span>
+            <span class="track-number" aria-hidden="true">${row[5]}</span>
+            <span class="track-hover-play" aria-hidden="true"></span>
+          </button>
+          <span class="track-actions">
+            ${row[4] ? `<span class="page-count-badge">${row[4]}</span>` : ""}
+          </span>`;
+        list.appendChild(li);
+      });
+      const rect = (el) => el.getBoundingClientRect();
+      const fmt = (el) => { const r = rect(el); return `x=${r.x.toFixed(0)} w=${r.width.toFixed(0)}`; };
+      const box = document.createElement("pre");
+      box.style.cssText = "color:#0f0;background:#000;font:11px monospace;padding:6px;margin:0;";
+      const hdr = [
+        document.querySelectorAll(".track-columns > span")[0],
+        document.querySelectorAll(".track-columns > span")[2],
+        document.querySelector(".column-uploader"),
+        document.querySelector(".column-pages"),
+        document.querySelector(".column-play"),
+        document.querySelector(".column-duration"),
+      ];
+      const dat = [
+        document.querySelector(".track-number"),
+        document.querySelector(".track-title"),
+        document.querySelector(".track-up"),
+        document.querySelector(".page-count-badge"),
+        document.querySelector(".track-play"),
+        document.querySelector(".track-duration"),
+      ];
+      const hdrInfo = (el) => {
+        const s = getComputedStyle(el), r = el.getBoundingClientRect();
+        const parent = el.parentElement;
+        const ps = getComputedStyle(parent);
+        return `col=${s.gridColumnStart} textAlign=${s.textAlign} pad=${s.paddingLeft} disp=${s.display} parentDisp=${ps.display}`;
+      };
+      const datInfo = (el) => {
+        const s = getComputedStyle(el);
+        return `col=${s.gridColumnStart} textAlign=${s.textAlign} pad=${s.paddingLeft}`;
+      };
+      const names = ["#", "标题", "UP", "分P", "播放", "时长"];
+      box.textContent = names.map((n, i) => `${n}: h ${fmt(hdr[i])} | d ${fmt(dat[i])}`).join("\n")
+        + `\nlist w=${rect(document.querySelector(".track-columns")).width.toFixed(0)} vw=${window.innerWidth}`
+        + `\nhdrTmpl=${getComputedStyle(document.querySelector(".track-columns")).gridTemplateColumns}`
+        + `\nrowTmpl=${getComputedStyle(document.querySelector(".track-row")).gridTemplateColumns}`
+        + `\nUP ${hdrInfo(hdr[2])} | ${datInfo(dat[2])}`
+        + `\n播放 ${hdrInfo(hdr[4])} | ${datInfo(dat[4])}`;
+      document.body.appendChild(box);
+    </script>
+  </body>
+</html>

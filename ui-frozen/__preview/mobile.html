@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark" data-platform="android">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="../styles.css" />
+    <style>
+      html, body { min-width: 0 !important; background: #14161a; }
+      .page { padding: 10px 12px; }
+      .track-cover { background: #2a2a30; }
+      .cover-placeholder { display: block; width: 100%; height: 100%; }
+      .tracklist { list-style: none; margin: 0; padding: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div class="page view" id="view-search">
+        <div class="track-surface">
+          <ul class="tracklist" id="search-results"></ul>
+        </div>
+      </div>
+    </div>
+    <script>
+      const rows = [
+        ["【Hi-Res无损音质】《一点》— Mu...", "VC音乐台", "2026-07-18", "3:21"],
+        ["听了能让人心情好的歌《一点》— Mu...", "桥尼狮馨梓", "2024-11-29", "3:22"],
+        ["一点【Muyoi & Pezzi】动态鼓谱", "看哦爱随风原创鼓谱", "2025-02-21", "3:21"],
+        ["《一点》— Muyoi/Pezzi「我们就再...", "独听联不如众听联", "2024-04-03", "3:21"],
+      ];
+      const list = document.querySelector("#search-results");
+      rows.forEach((row, i) => {
+        const li = document.createElement("li");
+        li.className = "track-row";
+        li.innerHTML = `
+          <button type="button" class="track" data-result-index="${i}">
+            <span class="track-cover"><span class="cover-placeholder"></span></span>
+            <span class="track-meta">
+              <span class="track-title">${row[0]}</span>
+              <span class="track-creator"><span class="track-up">${row[1]}</span><span class="track-pubdate">${row[2]}</span></span>
+            </span>
+            <span class="track-play">8.7万</span>
+            <span class="track-duration">${row[3]}</span>
+            <span class="track-number" aria-hidden="true">${i + 1}</span>
+          </button>
+          <span class="track-actions"><span class="page-count-badge">10P</span></span>`;
+        list.appendChild(li);
+      });
+      const box = document.createElement("pre");
+      box.style.cssText = "position:fixed;left:0;bottom:0;color:#0f0;background:#000;font:11px monospace;padding:4px;z-index:9";
+      const t = document.querySelector(".track");
+      const m = document.querySelector(".track-meta");
+      const c = document.querySelector(".track-cover");
+      const ttl = document.querySelector(".track-title");
+      const cr = document.querySelector(".track-creator");
+      const bd = document.querySelector(".page-count-badge");
+      const row = document.querySelector(".track-row");
+      const rect = (el) => {
+        const r = el.getBoundingClientRect();
+        return `x=${r.x.toFixed(0)} y=${r.y.toFixed(0)} w=${r.width.toFixed(0)} h=${r.height.toFixed(0)} ${getComputedStyle(el).display}/${getComputedStyle(el).position}`;
+      };
+      box.textContent = [
+        `track ${rect(t)} pad=${getComputedStyle(t).paddingLeft} align=${getComputedStyle(t).alignItems}`,
+        `row ${rect(row)}`,
+        `meta ${rect(m)} dir=${getComputedStyle(m).flexDirection}`,
+        `cover ${rect(c)}`,
+        `title ${rect(ttl)}`,
+        `creator ${rect(cr)} up ${rect(document.querySelector(".track-up"))}`,
+        `actions ${rect(row.querySelector(".track-actions"))} badge ${rect(bd)}`,
+        `vw=${window.innerWidth} mq=${matchMedia("(max-width: 900px)").matches}`,
+      ].join("\n");
+      document.body.appendChild(box);
+    </script>
+  </body>
+</html>
