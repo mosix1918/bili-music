@@ -1,0 +1,89 @@
+name: Android CI
+
+# 安卓壳构建验证流水线。
+#
+# 触发方式：
+# - push 任意分支、Pull Request、workflow_dispatch：构建 arm64 APK 并上传为 workflow artifact。
+#
+# 签名说明：
+# - 当前 release 构建在生成的安卓工程里走 gradle debug signingConfig，CI 使用 runner 本机生成的
+#   debug 密钥，不读取也不注入任何签名 secrets；产物仅供自测，不能覆盖安装其他签名身份的旧包。
+# - 正式发版需要自建 release keystore，再通过 GitHub secrets 注入签名；在那之前本 job 保持 debug 形态。
+#
+# 产物：
+# - src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk
+# - 作为 artifact `bili-music-android-arm64` 上传；gen/android 为构建派生产物，不入库。
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-android:
+    name: Android arm64 APK
+    runs-on: ubuntu-latest
+
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      NDK_HOME: /usr/local/lib/android/sdk/ndk/27.2.12479018
+      NDK_VERSION: "27.2.12479018"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: 设置 Node.js 22.23.3
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.3
+
+      - name: 安装前端依赖
+        run: npm ci
+
+      - name: 安装 Rust 工具链
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: 添加安卓 Rust 目标
+        run: rustup target add aarch64-linux-android
+
+      - name: 缓存 Cargo
+        uses: Swatinem/rust-cache@v2
+
+      - name: 设置 JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: 安装 Android SDK 平台、构建工具与 NDK
+        run: |
+          yes | sdkmanager --licenses > /dev/null
+          sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0" "ndk;${NDK_VERSION}"
+
+      - name: 安装 Tauri CLI v2
+        run: npm install -g @tauri-apps/cli@^2
+
+      - name: 构建安卓壳前端（dist-shell）
+        run: npm run build:shell
+
+      - name: 初始化安卓工程（gen/android，派生产物不入库）
+        run: npx tauri android init --ci --skip-targets-install
+
+      - name: 构建 arm64 release APK
+        run: npx tauri android build --apk --target aarch64 --config tauri.android.json --ci
+
+      - name: 上传 APK 产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: bili-music-android-arm64
+          path: src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk
+          if-no-files-found: error

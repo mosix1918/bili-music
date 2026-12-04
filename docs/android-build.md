@@ -44,3 +44,7 @@
 ## 派生产物（不入库，由构建重新生成）
 
 `dist/`、`dist-shell/`、`target/`、`src-tauri/gen/android/`、`src-tauri/gen/schemas/` 均为构建派生产物，已在 `.gitignore` 忽略；删除后不影响源码完整性，构建会重新生成。
+
+## CI
+
+安卓 arm64 APK 由 `.github/workflows/android.yml` 在 push、Pull Request 或手动触发时构建，产物作为 workflow artifact `bili-music-android-arm64` 上传；当前为 debug 签名，不读取签名 secrets。
