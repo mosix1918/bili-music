@@ -82,6 +82,10 @@ jobs:
       - name: 初始化安卓工程（gen/android，派生产物不入库）
         run: npx tauri android init --ci --skip-targets-install
 
+      - name: 覆盖 ui79 安卓壳定制（系统栏/返回/旋转/主题）
+        # gen/android 由 init 全新生成且不入库；MainActivity 与主题的项目专属定制保存在
+        # src-tauri/android-overlay，init 后铺进生成工程，避免 CI 回退 Tauri 默认浅色壳。
+        run: bash scripts/android/apply-android-overlay.sh
       - name: 对齐 media-session 插件 compileSdk 到 37
         # 上游 0.2.4 仍写 compileSdk 34，不满足 tauri-android 2.11.3 的 AAR metadata
         # 要求；按 Cargo.lock 锁定版本对齐到本机已验证出包的 37，脚本幂等。

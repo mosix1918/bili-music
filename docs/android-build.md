@@ -25,29 +25,41 @@
 
 1. 安装前端依赖：`npm ci`。
 2. 生成安卓壳前端：`npm run build:shell`（产物 `dist-shell/`）。
-3. 首次生成安卓工程（`src-tauri/gen/android/` 已被 gitignore，由命令生成）：`tauri android init`。
-4. 出 arm64 APK：
+3. 生成安卓工程（`src-tauri/gen/android/` 已被 gitignore，由命令生成）：`tauri android init --ci --skip-targets-install`。
+4. 应用安卓壳覆盖层：`bash scripts/android/apply-android-overlay.sh`（见下节；幂等，可重复执行）。
+5. 出 arm64 APK：
 
    ```
    tauri android build --apk --target aarch64 --config tauri.android.json
    ```
 
    `--config` 必须传这份安卓覆盖配置；命令行内联 JSON 会被 shell 转义弄坏，不要用。
-5. 产物在 `src-tauri/gen/android/app/build/outputs/apk/` 下。本机是 release 构建、派生工程绑 debug 签名，位于 `universal/release/`，文件名 `app-universal-release.apk`；CI 用 `--debug` 出 debug 调试包，位于 `debug/`（`app-debug.apk`），由 Android 自动 debug 签名、可安装。上传用 `outputs/apk/**/*.apk` 通配，兼容不同 buildType 与命名。
+6. 产物在 `src-tauri/gen/android/app/build/outputs/apk/` 下。CI 用 `--debug` 出 debug 调试包，位于 `debug/`（`app-debug.apk`），由 Android 自动 debug 签名、可安装；上传用 `outputs/apk/**/*.apk` 通配，兼容不同 buildType 与命名。
+
+## 安卓壳覆盖层（src-tauri/android-overlay）
+
+`gen/android` 是每次 `tauri android init` 全新生成的派生产物、不入库，而 Tauri 模板默认的 MainActivity 与主题并不包含本项目的安卓壳定制。项目专属、需要在每次生成后重新铺入的内容保存在入库的 `src-tauri/android-overlay/`，由 `scripts/android/apply-android-overlay.sh` 在 init 之后、build 之前复制到 `gen/android/app` 对应路径，并对齐 `defaultConfig` 的明文开关：
+
+- `app/src/main/java/com/bili/music/MainActivity.kt`：系统栏 `enableEdgeToEdge` 深色透明、系统返回先交给页面 `window.__androidBack()` 逐层返回、未处理再退后台；手机（最小宽度 < 600dp）锁竖屏、平板自由旋转；横屏隐藏状态栏。
+- `app/src/main/res/values/themes.xml` 与 `values-night/themes.xml`：固定 Dark 主题、窗口底色 `#FF0A0A0B`、状态栏/导航栏透明、关闭系统强制对比遮罩，避免底部透出浅色白边。
+- `app/build.gradle.kts` 的 `usesCleartextTraffic` 默认值对齐为 `true`（debug 块模板已是 `true`，release 继承 defaultConfig）。
+
+Manifest 由模板生成，默认已带 INTERNET 等所需权限，与 ui79 包一致，覆盖层不另改权限。
+
+未固化进覆盖层的是 release 签名配置：历史本机 release 包曾临时绑定 debug 签名；正式发版应自建 release keystore 并通过 CI secrets 注入，密钥不进仓库、不进备份。
 
 ## 签名说明
 
-- 本机 release 构建在 `src-tauri/gen/android/app/build.gradle.kts` 中使用 `signingConfig = signingConfigs.getByName("debug")`，即走 Android debug 签名；仓库和备份都不含任何 keystore。
-- CI 走 debug buildType，由 Android 用 runner 本机生成的 debug 证书自动签名；无论本机还是 CI，debug 证书身份与已安装的旧包都不同：**不能覆盖安装、数据互不连通**，但界面、功能、行为等价。
+- CI 走 debug buildType，由 Android 用 runner 本机生成的 debug 证书自动签名；debug 证书身份与已安装的旧包不同：**不能覆盖安装、数据互不连通**，但界面、功能、行为等价。
 - debug 调试包 Rust 未优化、体积偏大，只用于干净环境复现构建与自测对照；正式发版需要 release 构建并自建 release keystore，通过 CI secrets 注入签名，密钥不进仓库、不进备份。
 
 ## 派生产物（不入库，由构建重新生成）
 
-`dist/`、`dist-shell/`、`target/`、`src-tauri/gen/android/`、`src-tauri/gen/schemas/` 均为构建派生产物，已在 `.gitignore` 忽略；删除后不影响源码完整性，构建会重新生成。
+`dist/`、`dist-shell/`、`target/`、`src-tauri/gen/android/`、`src-tauri/gen/schemas/` 均为构建派生产物，已在 `.gitignore` 忽略；删除后不影响源码完整性，构建会重新生成。`src-tauri/android-overlay/` 与 `scripts/android/` 是入库的壳源覆盖与脚本，不属于派生产物。
 
 ## CI
 
-安卓 arm64 调试包由 `.github/workflows/android.yml` 在 push、Pull Request 或手动触发时用 `--debug` 构建，debug 签名、可安装，不读取签名 secrets；产物作为 workflow artifact `bili-music-android-arm64` 上传。
+安卓 arm64 调试包由 `.github/workflows/android.yml` 在 push、Pull Request 或手动触发时用 `--debug` 构建，debug 签名、可安装，不读取签名 secrets；产物作为 workflow artifact `bili-music-android-arm64` 上传。CI 步骤顺序为：init → 应用壳覆盖层 → 对齐 media-session compileSdk → 构建 → 上传。
 
 ## 上游插件兼容补丁
 
