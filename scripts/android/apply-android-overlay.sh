@@ -25,8 +25,10 @@ if [[ ! -d "$overlay/app" ]]; then
   exit 1
 fi
 
-# 1) 覆盖壳源文件：overlay/app 内相对路径与 gen/app 对齐。
-tar -C "$overlay/app" cf - . | tar -C "$gen_app" xf -
+# 1) 覆盖壳源文件：overlay/app 内相对路径与 gen/app 对齐；只覆盖列出的 MainActivity 与
+#    主题，保留模板生成的 generated Kotlin、layout、colors、strings 等其余文件。
+mkdir -p "$gen_app"
+cp -a "$overlay/app/." "$gen_app/"
 echo "已覆盖壳源文件：MainActivity.kt、values/themes.xml、values-night/themes.xml"
 
 # 2) 对齐 defaultConfig 明文开关为 true（debug 块模板已是 true；release 继承 defaultConfig）。
