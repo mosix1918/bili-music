@@ -93,5 +93,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: bili-music-android-arm64
-          path: src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk
+          # CI fresh 工程未绑 release 签名，产物为 app-universal-release-unsigned.apk；
+          # 用通配兼容签名/未签名及 ABI 命名差异。
+          path: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
           if-no-files-found: error

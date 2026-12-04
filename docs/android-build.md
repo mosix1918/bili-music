@@ -33,7 +33,7 @@
    ```
 
    `--config` 必须传这份安卓覆盖配置；命令行内联 JSON 会被 shell 转义弄坏，不要用。
-5. 产物：`src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk`。
+5. 产物：`src-tauri/gen/android/app/build/outputs/apk/universal/release/` 下的 release APK；本机派生工程绑了 debug 签名，文件名是 `app-universal-release.apk`，CI fresh 工程未绑 release 签名，文件名是 `app-universal-release-unsigned.apk`。CI 上传用 `outputs/apk/**/*.apk` 通配，兼容两种命名。
 
 ## 签名说明
 
