@@ -48,3 +48,9 @@
 ## CI
 
 安卓 arm64 APK 由 `.github/workflows/android.yml` 在 push、Pull Request 或手动触发时构建，产物作为 workflow artifact `bili-music-android-arm64` 上传；当前为 debug 签名，不读取签名 secrets。
+
+## 上游插件兼容补丁
+
+- `tauri-plugin-media-session 0.2.4`（Cargo.lock 锁定）的安卓工程仍写 `compileSdk = 34`，而 tauri-android 2.11.3 的 AAR metadata 要求依赖它的库 compileSdk ≥ 36，全新环境 AGP 的 `checkReleaseAarMetadata` 会失败。
+- `scripts/android/patch-media-session-sdk.sh` 在 `tauri android init` 之后、`tauri android build` 之前，把锁定插件脚本的 compileSdk 精确对齐到 37（与本机已验证出包状态等价，脚本幂等）；CI 的对应步骤为「对齐 media-session 插件 compileSdk 到 37」。
+- 该补丁只改 cargo registry 解包出的插件 Gradle 脚本，不改插件 Rust 或前端行为；若以后升级 media-session 版本，需同步核对脚本里的插件目录名与 compileSdk 目标。

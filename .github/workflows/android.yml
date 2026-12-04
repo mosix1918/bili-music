@@ -81,6 +81,11 @@ jobs:
       - name: 初始化安卓工程（gen/android，派生产物不入库）
         run: npx tauri android init --ci --skip-targets-install
 
+      - name: 对齐 media-session 插件 compileSdk 到 37
+        # 上游 0.2.4 仍写 compileSdk 34，不满足 tauri-android 2.11.3 的 AAR metadata
+        # 要求；按 Cargo.lock 锁定版本对齐到本机已验证出包的 37，脚本幂等。
+        run: bash scripts/android/patch-media-session-sdk.sh
+
       - name: 构建 arm64 release APK
         run: npx tauri android build --apk --target aarch64 --config tauri.android.json --ci
 
