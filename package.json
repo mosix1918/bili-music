@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:shell": "vite build --config vite.shell.config.ts",
     "check:ui-syntax": "node scripts/check-ui-syntax.ts",
     "verify:dist": "node scripts/vite/verify-dist.ts",
     "typecheck": "node scripts/typecheck/dom-assertion-cli.ts && node scripts/typecheck/check.ts && node scripts/vue/check.ts",
