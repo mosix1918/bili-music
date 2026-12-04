@@ -5,13 +5,14 @@ name: Android CI
 # 触发方式：
 # - push 任意分支、Pull Request、workflow_dispatch：构建 arm64 APK 并上传为 workflow artifact。
 #
-# 签名说明：
-# - 当前 release 构建在生成的安卓工程里走 gradle debug signingConfig，CI 使用 runner 本机生成的
-#   debug 密钥，不读取也不注入任何签名 secrets；产物仅供自测，不能覆盖安装其他签名身份的旧包。
-# - 正式发版需要自建 release keystore，再通过 GitHub secrets 注入签名；在那之前本 job 保持 debug 形态。
+# 签名与构建形态：
+# - CI 用 --debug 出 debug 调试包，Android 自动用 runner 本机生成的 debug 证书签名，可直接安装；
+#   不读取也不注入任何签名 secrets。debug 证书身份与已安装的旧包不同：不能覆盖安装、数据互不连通。
+# - debug 包 Rust 未优化、体积偏大，仅用于干净环境复现构建与自测对照；正式发版需要 release 构建
+#   并自建 release keystore，再通过 GitHub secrets 注入签名。
 #
 # 产物：
-# - src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk
+# - src-tauri/gen/android/app/build/outputs/apk/debug/ 下的 debug APK（上传通配 outputs/apk/**/*.apk）
 # - 作为 artifact `bili-music-android-arm64` 上传；gen/android 为构建派生产物，不入库。
 #
 # SDK/NDK：
@@ -86,8 +87,8 @@ jobs:
         # 要求；按 Cargo.lock 锁定版本对齐到本机已验证出包的 37，脚本幂等。
         run: bash scripts/android/patch-media-session-sdk.sh
 
-      - name: 构建 arm64 release APK
-        run: npx tauri android build --apk --target aarch64 --config tauri.android.json --ci
+      - name: 构建 arm64 debug 调试 APK（debug 签名，可安装）
+        run: npx tauri android build --apk --target aarch64 --config tauri.android.json --ci --debug
 
       - name: 上传 APK 产物
         uses: actions/upload-artifact@v4

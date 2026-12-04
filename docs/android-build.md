@@ -33,13 +33,13 @@
    ```
 
    `--config` 必须传这份安卓覆盖配置；命令行内联 JSON 会被 shell 转义弄坏，不要用。
-5. 产物：`src-tauri/gen/android/app/build/outputs/apk/universal/release/` 下的 release APK；本机派生工程绑了 debug 签名，文件名是 `app-universal-release.apk`，CI fresh 工程未绑 release 签名，文件名是 `app-universal-release-unsigned.apk`。CI 上传用 `outputs/apk/**/*.apk` 通配，兼容两种命名。
+5. 产物在 `src-tauri/gen/android/app/build/outputs/apk/` 下。本机是 release 构建、派生工程绑 debug 签名，位于 `universal/release/`，文件名 `app-universal-release.apk`；CI 用 `--debug` 出 debug 调试包，位于 `debug/`（`app-debug.apk`），由 Android 自动 debug 签名、可安装。上传用 `outputs/apk/**/*.apk` 通配，兼容不同 buildType 与命名。
 
 ## 签名说明
 
-- 当前 release 构建在 `src-tauri/gen/android/app/build.gradle.kts` 中使用 `signingConfig = signingConfigs.getByName("debug")`，即走 Android debug 签名；仓库和备份都不含任何 keystore。
-- 在别的机器或 CI 上构建，会使用该环境本机生成的 debug 密钥，签名身份与已安装的旧包不同：**不能覆盖安装、数据互不连通**，但界面、功能、行为等价。
-- 正式发版需要自建 release keystore 并通过 CI secrets 注入签名；密钥不进仓库、不进备份。在那之前，CI 与自测包均为 debug / 未签名形态。
+- 本机 release 构建在 `src-tauri/gen/android/app/build.gradle.kts` 中使用 `signingConfig = signingConfigs.getByName("debug")`，即走 Android debug 签名；仓库和备份都不含任何 keystore。
+- CI 走 debug buildType，由 Android 用 runner 本机生成的 debug 证书自动签名；无论本机还是 CI，debug 证书身份与已安装的旧包都不同：**不能覆盖安装、数据互不连通**，但界面、功能、行为等价。
+- debug 调试包 Rust 未优化、体积偏大，只用于干净环境复现构建与自测对照；正式发版需要 release 构建并自建 release keystore，通过 CI secrets 注入签名，密钥不进仓库、不进备份。
 
 ## 派生产物（不入库，由构建重新生成）
 
@@ -47,7 +47,7 @@
 
 ## CI
 
-安卓 arm64 APK 由 `.github/workflows/android.yml` 在 push、Pull Request 或手动触发时构建，产物作为 workflow artifact `bili-music-android-arm64` 上传；当前为 debug 签名，不读取签名 secrets。
+安卓 arm64 调试包由 `.github/workflows/android.yml` 在 push、Pull Request 或手动触发时用 `--debug` 构建，debug 签名、可安装，不读取签名 secrets；产物作为 workflow artifact `bili-music-android-arm64` 上传。
 
 ## 上游插件兼容补丁
 
