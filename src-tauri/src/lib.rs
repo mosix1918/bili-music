@@ -46,9 +46,7 @@ use state::{AppState, StreamSource};
 
 #[cfg(target_os = "android")]
 fn android_plugins(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri::Wry> {
-    builder
-        .plugin(tauri_plugin_media_session::init())
-        .plugin(tauri_plugin_android_battery_optimization::init())
+    builder.plugin(tauri_plugin_media_session::init())
 }
 
 #[cfg(not(target_os = "android"))]

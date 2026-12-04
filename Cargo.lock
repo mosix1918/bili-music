@@ -432,7 +432,6 @@ dependencies = [
  "symphonia",
  "tauri",
  "tauri-build",
- "tauri-plugin-android-battery-optimization",
  "tauri-plugin-global-shortcut",
  "tauri-plugin-media-session",
  "tokio",
@@ -4705,19 +4704,6 @@ dependencies = [
  "serde_json",
  "tauri-utils",
  "walkdir",
-]
-
-[[package]]
-name = "tauri-plugin-android-battery-optimization"
-version = "0.1.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ed133d755463a74d68c1d79ecedca22dd2266775c342930e8f4fc0843f290b00"
-dependencies = [
- "log",
- "serde",
- "tauri",
- "tauri-plugin",
- "thiserror 2.0.18",
 ]
 
 [[package]]
