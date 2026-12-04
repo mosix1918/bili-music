@@ -14,7 +14,7 @@
 | Node.js | 22.23.3（`engines` 范围 `>=22.18.0 <23`，见 `.nvmrc`） |
 | Rust | stable（本地 1.100.1；CI 用 `dtolnay/rust-toolchain@stable`，仓库不钉 `rust-toolchain.toml`） |
 | Android SDK | 本机 `ANDROID_HOME` 指向 SDK 目录 |
-| NDK | `27.2.12479018`（`NDK_HOME` 指向 NDK 目录） |
+| NDK | 本机 `27.2.12479018`；CI 用 ubuntu-24.04 runner 预装的 `27.3.13750724`（同 r27 LTS 线），`NDK_HOME` 指向 NDK 目录 |
 | JDK | 17（`JAVA_HOME` 指向 JDK 17） |
 | Tauri CLI | v2（`npm i -g @tauri-apps/cli@^2` 或 `cargo install tauri-cli`） |
 | 前端锁定 | Vue 3.5.43、Vite 8.3.2、TypeScript 6.0.3，见 `package.json` 与 `package-lock.json` |

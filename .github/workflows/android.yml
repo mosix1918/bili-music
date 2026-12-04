@@ -13,6 +13,10 @@ name: Android CI
 # 产物：
 # - src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk
 # - 作为 artifact `bili-music-android-arm64` 上传；gen/android 为构建派生产物，不入库。
+#
+# SDK/NDK：
+# - 直接使用 ubuntu-24.04 runner 预装的 Android SDK 与 NDK 27.3.13750724（r27 LTS，与本机实测
+#   NDK 27.2.12479018 同线），不在 CI 里单独下载 NDK，避免 sdkmanager 拉取不存在的旧点版本。
 
 on:
   push:
@@ -30,12 +34,11 @@ concurrency:
 jobs:
   build-android:
     name: Android arm64 APK
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
-      NDK_HOME: /usr/local/lib/android/sdk/ndk/27.2.12479018
-      NDK_VERSION: "27.2.12479018"
+      NDK_HOME: /usr/local/lib/android/sdk/ndk/27.3.13750724
 
     steps:
       - name: Checkout
@@ -64,10 +67,13 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: 安装 Android SDK 平台、构建工具与 NDK
+      - name: 校验预装 Android SDK 与 NDK
         run: |
-          yes | sdkmanager --licenses > /dev/null
-          sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0" "ndk;${NDK_VERSION}"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "NDK_HOME=$NDK_HOME"
+          test -d "$ANDROID_HOME/platform-tools"
+          test -d "$NDK_HOME"
+          ls "$NDK_HOME"
 
       - name: 安装 Tauri CLI v2
         run: npm install -g @tauri-apps/cli@^2
