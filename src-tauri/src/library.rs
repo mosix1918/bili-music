@@ -34,9 +34,7 @@ const DISABLED_PAGES_FILE: &str = "disabled-pages.json";
 const SHORTCUTS_FILE: &str = "shortcuts.json";
 const LOUDNESS_FILE: &str = "loudness.json";
 pub(crate) const SYNC_META_FILE: &str = "sync-meta.json";
-#[cfg(not(debug_assertions))]
 const DATA_SUBDIR: &str = "data";
-#[cfg(not(debug_assertions))]
 const APP_DATA_DIR: &str = "bili-music";
 #[cfg(debug_assertions)]
 const DEV_LIBRARY_DIR: &str = ".local-data";
@@ -217,19 +215,30 @@ pub(crate) fn library_root() -> Result<PathBuf, String> {
     if let Some(root) = crate::storage::test_root() {
         return Ok(root);
     }
-    #[cfg(debug_assertions)]
+
+    #[cfg(target_os = "android")]
     {
-        let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-        let project_root = manifest_dir
-            .parent()
-            .map(Path::to_path_buf)
-            .ok_or_else(|| "无法从 CARGO_MANIFEST_DIR 定位项目根目录。".to_owned())?;
-        return Ok(project_root.join(DEV_LIBRARY_DIR));
+        // 安卓没有项目根或 exe 旁目录；debug 包也必须走应用私有数据目录。
+        // 不能使用编译期嵌入的 CARGO_MANIFEST_DIR——那是构建机绝对路径，运行时
+        // 位于只读根文件系统，创建数据目录会报 Read-only file system。
+        Ok(bilibili_music_core::user_data_base()?.join(APP_DATA_DIR))
     }
 
-    #[cfg(not(debug_assertions))]
+    #[cfg(not(target_os = "android"))]
     {
-        Ok(bilibili_music_core::user_data_base()?.join(APP_DATA_DIR))
+        #[cfg(debug_assertions)]
+        {
+            let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+            let project_root = manifest_dir
+                .parent()
+                .map(Path::to_path_buf)
+                .ok_or_else(|| "无法从 CARGO_MANIFEST_DIR 定位项目根目录。".to_owned())?;
+            return Ok(project_root.join(DEV_LIBRARY_DIR));
+        }
+        #[cfg(not(debug_assertions))]
+        {
+            Ok(bilibili_music_core::user_data_base()?.join(APP_DATA_DIR))
+        }
     }
 }
 
@@ -238,7 +247,7 @@ fn migrate_legacy_file(
     file_name: &str,
     target: &Path,
 ) -> Result<(), String> {
-    #[cfg(debug_assertions)]
+    #[cfg(all(debug_assertions, not(target_os = "android")))]
     {
         if target.exists() {
             return Ok(());
@@ -264,7 +273,7 @@ fn migrate_legacy_file(
             )
         })?;
     }
-    #[cfg(not(debug_assertions))]
+    #[cfg(all(not(debug_assertions), not(target_os = "android")))]
     {
         if target.exists() {
             return Ok(());
