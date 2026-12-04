@@ -6,7 +6,8 @@
 # 本机生成工程里另做了系统栏深色透明、返回键层级、手机竖屏/平板旋转、横屏隐藏状态栏、
 # 深色窗口背景等定制，此前只留在本机磁盘，CI/干净环境 init 后会回退模板默认（表现为底部
 # 白边、返回与旋转行为不一致）。本脚本在 init 之后、build 之前把仓库 src-tauri/android-overlay
-# 里已核对的壳源文件铺进 gen/android，并对齐 defaultConfig 明文开关；幂等，可重复执行。
+# 里已核对的壳源文件铺进 gen/android，铺入启动器图标，并对齐 defaultConfig 明文开关；
+# 幂等，可重复执行。
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -31,7 +32,22 @@ mkdir -p "$gen_app"
 cp -a "$overlay/app/." "$gen_app/"
 echo "已覆盖壳源文件：MainActivity.kt、values/themes.xml、values-night/themes.xml"
 
-# 2) 对齐 defaultConfig 明文开关为 true（debug 块模板已是 true；release 继承 defaultConfig）。
+# 2) 铺入启动器图标：tauri android init 不会把 src-tauri/icons/android 复制进 res，
+#    res 会留模板默认图标；这里把仓库图标铺到与 init 相同的 res 路径，并删掉模板默认
+#    矢量前景/背景残留，避免自适应图标回退到占位矢量。
+icons_src="src-tauri/icons/android"
+icons_dst="$gen_app/src/main/res"
+if [[ ! -d "$icons_src" ]]; then
+  echo "error: 缺少图标目录 $icons_src" >&2
+  exit 1
+fi
+mkdir -p "$icons_dst"
+cp -a "$icons_src/." "$icons_dst/"
+rm -f "$icons_dst/drawable-v24/ic_launcher_foreground.xml"
+rm -f "$icons_dst/drawable/ic_launcher_background.xml"
+echo "已铺入启动器图标并移除模板默认矢量残留"
+
+# 3) 对齐 defaultConfig 明文开关为 true（debug 块模板已是 true；release 继承 defaultConfig）。
 gradle="$gen_app/build.gradle.kts"
 if [[ ! -f "$gradle" ]]; then
   echo "error: 缺少 $gradle" >&2

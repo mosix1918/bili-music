@@ -38,11 +38,12 @@
 
 ## 安卓壳覆盖层（src-tauri/android-overlay）
 
-`gen/android` 是每次 `tauri android init` 全新生成的派生产物、不入库，而 Tauri 模板默认的 MainActivity 与主题并不包含本项目的安卓壳定制。项目专属、需要在每次生成后重新铺入的内容保存在入库的 `src-tauri/android-overlay/`，由 `scripts/android/apply-android-overlay.sh` 在 init 之后、build 之前复制到 `gen/android/app` 对应路径，并对齐 `defaultConfig` 的明文开关：
+`gen/android` 是每次 `tauri android init` 全新生成的派生产物、不入库，而 Tauri 模板默认的 MainActivity、主题与启动器图标并不包含本项目的定制。项目专属、需要在每次生成后重新铺入的内容保存在入库的 `src-tauri/android-overlay/` 与 `src-tauri/icons/android/`，由 `scripts/android/apply-android-overlay.sh` 在 init 之后、build 之前复制到 `gen/android/app` 对应路径，铺入启动器图标，并对齐 `defaultConfig` 的明文开关：
 
 - `app/src/main/java/com/bili/music/MainActivity.kt`：系统栏 `enableEdgeToEdge` 深色透明、系统返回先交给页面 `window.__androidBack()` 逐层返回、未处理再退后台；手机（最小宽度 < 600dp）锁竖屏、平板自由旋转；横屏隐藏状态栏。
 - `app/src/main/res/values/themes.xml` 与 `values-night/themes.xml`：固定 Dark 主题、窗口底色 `#FF0A0A0B`、状态栏/导航栏透明、关闭系统强制对比遮罩，避免底部透出浅色白边。
 - `app/build.gradle.kts` 的 `usesCleartextTraffic` 默认值对齐为 `true`（debug 块模板已是 `true`，release 继承 defaultConfig）。
+- 启动器图标：`tauri android init` 不会把 `src-tauri/icons/android` 复制进 res，APK 会留模板默认图标；脚本把仓库自适应图标（`mipmap-anydpi-v26/ic_launcher.xml`、各 dpi 位图与前景、`values/ic_launcher_background.xml`）铺到 `gen/android/app/src/main/res/`，并删除模板默认的 `drawable-v24/ic_launcher_foreground.xml`、`drawable/ic_launcher_background.xml` 矢量残留，避免自适应图标回退到占位矢量。
 
 Manifest 由模板生成，默认已带 INTERNET 等所需权限，与 ui79 包一致，覆盖层不另改权限。
 
