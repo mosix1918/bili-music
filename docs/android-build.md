@@ -16,7 +16,7 @@
 | Android SDK | 本机 `ANDROID_HOME` 指向 SDK 目录 |
 | NDK | 本机 `27.2.12479018`；CI 用 ubuntu-24.04 runner 预装的 `27.3.13750724`（同 r27 LTS 线），`NDK_HOME` 指向 NDK 目录 |
 | JDK | 17（`JAVA_HOME` 指向 JDK 17） |
-| Tauri CLI | v2（`npm i -g @tauri-apps/cli@^2` 或 `cargo install tauri-cli`） |
+| Tauri CLI | `2.13.0`，由 devDependency `@tauri-apps/cli` 提供，`npm ci` 装入 `node_modules/.bin`，无需全局安装；Gradle Rust 构建任务经 `npm run tauri` 调用它 |
 | 前端锁定 | Vue 3.5.43、Vite 8.3.2、TypeScript 6.0.3，见 `package.json` 与 `package-lock.json` |
 
 ## 本地出包步骤

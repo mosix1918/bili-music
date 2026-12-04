@@ -4,6 +4,7 @@
     "node": ">=22.18.0 <23"
   },
   "scripts": {
+    "tauri": "tauri",
     "dev": "vite",
     "build": "vite build",
     "build:shell": "vite build --config vite.shell.config.ts",
@@ -13,6 +14,7 @@
     "test:dom": "node scripts/tests/dom.ts"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "2.13.0",
     "@types/node": "22.20.5",
     "@vitejs/plugin-vue": "6.0.10",
     "@vue/test-utils": "2.5.1",
